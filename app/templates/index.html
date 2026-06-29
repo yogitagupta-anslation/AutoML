@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FlowML - Model Workspace</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M32 12 49 22v20L32 52 15 42V22z' fill='white'/%3E%3Cpath d='M32 22 40 27v10l-8 5-8-5V27z' fill='%232563eb'/%3E%3C/svg%3E" />
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("flowml-theme");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css?v=resilience-guardrails-2-20260629" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="side-rail" id="sideDrawer" aria-label="FlowML navigation drawer">
+        <div class="brand">
+          <div class="brand-mark"><span></span></div>
+          <div>
+            <strong>FlowML</strong>
+            <span>Model Workspace</span>
+          </div>
+          <button class="drawer-toggle" id="drawerToggle" data-icon="panel-left" type="button" aria-pressed="false" data-tooltip="Collapse the drawer into an icon rail on large screens.">Hide</button>
+        </div>
+
+        <nav class="rail-nav" aria-label="Workspace">
+          <div class="rail-group" data-nav-group="overview" data-nav-group-open="true">
+            <span class="rail-section">Overview</span>
+            <div class="rail-group-items">
+              <button class="rail-link" data-screen="home" type="button">Home</button>
+            </div>
+          </div>
+          <div class="rail-group" data-nav-group="build" data-nav-group-open="true">
+            <button class="rail-section rail-group-toggle" data-nav-group-toggle="build" type="button" aria-expanded="true">
+              <span>Build</span>
+              <em data-nav-progress="build">0/5</em>
+            </button>
+            <div class="rail-group-items">
+              <button class="rail-link is-active" data-screen="data" type="button">Data Hub</button>
+              <button class="rail-link" data-screen="profile" data-requires="dataset" type="button">Profile</button>
+              <button class="rail-link" data-screen="prepare" data-requires="dataset" type="button">Prepare</button>
+              <button class="rail-link" data-screen="explore" data-requires="dataset" type="button">Visualize</button>
+              <button class="rail-link" data-screen="train" data-requires="dataset" type="button">Train</button>
+            </div>
+          </div>
+          <div class="rail-group" data-nav-group="operate" data-nav-group-open="false">
+            <button class="rail-section rail-group-toggle" data-nav-group-toggle="operate" type="button" aria-expanded="false">
+              <span>Operate</span>
+              <em data-nav-progress="operate">Locked</em>
+            </button>
+            <div class="rail-group-items">
+              <button class="rail-link" data-screen="evaluate" data-requires="model" type="button">Evaluate</button>
+              <button class="rail-link" data-screen="deploy" data-requires="model" type="button">Deploy</button>
+              <button class="rail-link" data-screen="monitor" data-requires="model" type="button">Monitor</button>
+              <button class="rail-link" data-screen="governance" data-requires="model" type="button">Governance</button>
+            </div>
+          </div>
+        </nav>
+
+        <div class="persona">
+          <span class="avatar">NP</span>
+          <div>
+            <strong>Nora Patel</strong>
+            <span>ML Analyst</span>
+          </div>
+        </div>
+      </aside>
+      <div class="drawer-scrim" id="drawerScrim" hidden></div>
+
+      <main class="workspace">
+        <header class="topbar">
+          <button class="secondary drawer-open-button" id="drawerOpenButton" data-icon="menu" type="button" aria-controls="sideDrawer" aria-expanded="false" data-tooltip="Open the navigation drawer.">Menu</button>
+          <label class="project-switcher">
+            <span>Project</span>
+            <input id="projectName" value="Customer Retention AI" />
+          </label>
+          <div class="status-pill"><span></span><strong id="serviceStatus">Ready</strong></div>
+          <div class="topbar-focus">
+            <span>Current step</span>
+            <strong id="currentScreenLabel">Data Hub</strong>
+            <small id="currentScreenHint">Upload or choose a sample dataset.</small>
+          </div>
+          <button class="topbar-next-button" id="topbarNextButton" data-icon="arrow-right" data-tooltip="Move to the next unlocked workflow step." type="button">Start</button>
+          <div class="topbar-actions">
+            <button class="secondary theme-toggle-button theme-switch-button" id="themeSwitchButton" data-icon="moon" data-tooltip="Switch between light and dark mode." type="button" aria-pressed="false">Dark mode</button>
+            <button class="secondary documentation-button" id="documentationButton" data-icon="book" data-tooltip="Open a compact guide for using FlowML." type="button" aria-haspopup="dialog">Documentation</button>
+            <button class="secondary topbar-tools-button" id="topbarToolsButton" data-icon="tools" data-tooltip="Open quick navigation and focus controls." type="button" aria-expanded="false" aria-controls="topbarToolsMenu">Tools</button>
+            <div class="topbar-tools-menu" id="topbarToolsMenu" hidden>
+              <button class="secondary quick-nav-button" id="quickNavButton" data-icon="search" data-tooltip="Search and jump to any workspace screen." type="button" aria-haspopup="dialog">Jump</button>
+              <button class="secondary focus-mode-button" id="focusModeButton" data-icon="focus" data-tooltip="Hide secondary workflow guidance while you work." type="button" aria-pressed="false">Focus mode</button>
+            </div>
+          </div>
+        </header>
+
+        <nav class="breadcrumb-strip" id="breadcrumbTrail" aria-label="Workspace location">
+          <button id="breadcrumbRoot" data-breadcrumb-screen="home" type="button">Workspace</button>
+          <span>/</span>
+          <button id="breadcrumbArea" data-breadcrumb-screen="data" type="button">Build</button>
+          <span>/</span>
+          <strong id="breadcrumbCurrent" aria-current="page">Data Hub</strong>
+        </nav>
+
+        <section class="workflow-map is-collapsed" id="workflowMap">
+          <button class="workflow-summary" id="workflowMapToggle" type="button" aria-expanded="false" aria-controls="workflowSteps">
+            <span>
+              <b>Journey</b>
+              <strong id="workflowSummaryTitle">Start with data</strong>
+            </span>
+            <em id="workflowSummaryMeta">0% complete</em>
+            <small id="workflowSummaryNext">Next: Import data</small>
+          </button>
+          <div class="stepper" id="workflowSteps" aria-label="AutoML progress">
+            <div class="step is-active" data-step="data"><span>1</span><strong>Data</strong><em>Active</em></div>
+            <div class="step" data-step="profile" data-requires="dataset"><span>2</span><strong>Profile</strong><em>Queued</em></div>
+            <div class="step" data-step="prepare" data-requires="dataset"><span>3</span><strong>Prepare</strong><em>Queued</em></div>
+            <div class="step" data-step="explore" data-requires="dataset"><span>4</span><strong>Explore</strong><em>Queued</em></div>
+            <div class="step" data-step="train" data-requires="dataset"><span>5</span><strong>Train</strong><em>Queued</em></div>
+            <div class="step" data-step="evaluate" data-requires="model"><span>6</span><strong>Evaluate</strong><em>Queued</em></div>
+            <div class="step" data-step="deploy" data-requires="model"><span>7</span><strong>Deploy</strong><em>Queued</em></div>
+          </div>
+        </section>
+
+        <div class="guard" id="guardMessage" role="alert"></div>
+        <section class="coach-card is-compact" id="coachCard">
+          <div>
+            <span id="coachEyebrow">Guided mode</span>
+            <strong id="coachTitle">Start with a dataset</strong>
+            <p id="coachText">Upload a CSV or use a sample dataset. FlowML will profile it and unlock the next step.</p>
+            <div class="path-summary" id="pathSummary" aria-live="polite">
+              <div>
+                <span>Workflow status</span>
+                <strong id="pathStageLabel">Setup</strong>
+              </div>
+              <div>
+                <span>Next move</span>
+                <strong id="pathNextLabel">Import data</strong>
+              </div>
+              <div class="path-checks" id="pathChecks"></div>
+            </div>
+            <div class="journey-meter" aria-label="Guided journey progress">
+              <div><span>Journey progress</span><strong id="journeyProgressValue">0%</strong></div>
+              <div class="journey-progress"><i id="journeyProgressFill"></i></div>
+            </div>
+            <button class="secondary coach-detail-toggle" id="coachDetailToggle" type="button" aria-expanded="false" aria-controls="journeyTasks">Show checklist</button>
+            <div id="coachSteps" class="coach-steps"></div>
+            <div id="journeyTasks" class="journey-tasks"></div>
+            <div id="coachInsights" class="coach-insights"></div>
+          </div>
+          <aside class="coach-next">
+            <small id="coachStatus">Waiting for data</small>
+            <div class="coach-reason">
+              <span>Why now</span>
+              <p id="coachReason">A dataset is required before profiling, training, and deployment can start.</p>
+            </div>
+            <button id="coachAction" data-screen="data" type="button">Go to Data Hub</button>
+          </aside>
+        </section>
+
+        <section class="panel resilience-center" id="resilienceCenter" data-accordion data-accordion-open="true">
+          <div class="panel-title-row">
+            <div>
+              <h2>Failure handling center</h2>
+              <p>Data, training, deployment, API, monitoring, security, cost, and MLOps checks in one place.</p>
+            </div>
+            <span class="mode-estimate" id="resilienceStatus">Ready to validate</span>
+          </div>
+          <div class="resilience-summary" id="resilienceSummary"></div>
+          <div class="resilience-grid" id="resilienceGrid"></div>
+        </section>
+
+        <section class="screen is-active" data-panel="data">
+          <div class="screen-title">
+            <h1>Data intake canvas</h1>
+            <p>Upload a CSV or start with a sample dataset.</p>
+          </div>
+          <section class="first-run-state" id="firstRunState" aria-label="Start workspace">
+            <div>
+              <span>No dataset yet</span>
+              <strong>Start by adding data</strong>
+              <p>FlowML profiles the file, suggests a target, then unlocks preparation, visualization, and training.</p>
+            </div>
+            <div class="first-run-actions">
+              <button id="startBrowseButton" data-icon="upload" type="button">Upload CSV</button>
+              <button class="secondary" data-example="churn" data-icon="database" type="button">Try churn sample</button>
+              <button class="secondary" data-example="prices" data-icon="chart" type="button">Try price sample</button>
+            </div>
+            <div class="first-run-next">
+              <span>Next</span>
+              <b>Profile</b>
+              <b>Prepare</b>
+              <b>Train</b>
+            </div>
+          </section>
+          <div class="data-layout">
+            <section class="data-canvas">
+              <div class="orbit orbit-a"></div>
+              <div class="orbit orbit-b"></div>
+              <div class="orbit orbit-c"></div>
+              <article class="source-card source-csv"><i></i><strong>CSV upload</strong><span>Use your own file</span></article>
+              <button class="source-card source-sql" data-example="churn" type="button"><i></i><strong>Churn sample</strong><span>Classification</span></button>
+              <button class="source-card source-sheet" data-example="prices" type="button"><i></i><strong>Price sample</strong><span>Regression</span></button>
+
+              <form id="uploadForm" class="upload-drop">
+                <div class="plus-icon">+</div>
+                <strong id="uploadTitle">Upload dataset</strong>
+                <span id="uploadSubtitle">Drag a CSV here or use a sample</span>
+                <input id="datasetFile" name="file" type="file" accept=".csv" />
+                <div class="upload-actions">
+                  <button type="button" id="browseButton" data-icon="upload">Browse</button>
+                  <button class="secondary" data-example="churn" data-icon="database" type="button">Use sample</button>
+                </div>
+              </form>
+            </section>
+
+            <aside class="assistant-card">
+              <h2>Import assistant</h2>
+              <ul>
+                <li>Private by default</li>
+                <li>Schema auto-detected</li>
+                <li>CSV supported today</li>
+                <li>Samples available</li>
+                <li>Target selected later</li>
+              </ul>
+              <div class="recent-import">
+                <span>Recent import</span>
+                <strong id="recentImport">No dataset yet</strong>
+                <em id="recentRows">Waiting</em>
+              </div>
+              <div class="sample-grid">
+                <button class="secondary" data-example="churn" data-icon="database" type="button">Churn sample</button>
+                <button class="secondary" data-example="prices" data-icon="chart" type="button">Price sample</button>
+              </div>
+            </aside>
+          </div>
+          <div class="floating-progress" id="importProgress">
+            <span></span>
+            <div><strong>Importing dataset</strong><em>Schema, rows and privacy checks are running</em></div>
+            <div class="progress"><i></i></div>
+          </div>
+        </section>
+
+        <section class="screen" data-panel="profile">
+          <div class="screen-title">
+            <h1>Dataset profile</h1>
+            <p>The uploaded dataset is parsed, typed and ready for checks.</p>
+          </div>
+          <div class="metric-grid" id="profileMetrics"></div>
+          <div class="profile-grid">
+            <section class="panel wide">
+              <h2>Data preview</h2>
+              <div class="table-wrap" id="previewTable"></div>
+            </section>
+            <aside class="panel health-card">
+              <h2>Data health</h2>
+              <div class="health-score" id="healthScoreRing"><strong id="healthScore">0/100</strong></div>
+              <p id="qualitySummary" class="helper-copy">Import a dataset to see quality checks.</p>
+              <div id="qualityBreakdown" class="quality-breakdown"></div>
+              <div id="qualityActions" class="quality-actions"></div>
+              <ul id="healthChecks"></ul>
+              <button data-screen="prepare" type="button">Continue to Prepare</button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="screen" data-panel="prepare">
+          <div class="screen-title">
+            <h1>Preparation recipe</h1>
+            <p>Review suggested transformations before model training.</p>
+          </div>
+          <section class="panel recipe-panel">
+            <div class="recipe-flow">
+              <article><span>+</span><strong>Raw data</strong><em id="rawColumns">0 columns</em></article>
+              <article><span>+</span><strong>Clean</strong><em id="missingRate">0% missing</em></article>
+              <article><span>+</span><strong>Encode</strong><em id="categoryCount">0 categories</em></article>
+              <article><span>+</span><strong>Scale</strong><em id="numericCount">0 numeric</em></article>
+              <article><span>+</span><strong>Split</strong><em>80 / 20</em></article>
+            </div>
+          </section>
+          <div class="profile-grid">
+            <section class="panel wide">
+              <h2>Transformation plan</h2>
+              <div class="table-wrap" id="recipeTable"></div>
+            </section>
+            <aside class="panel">
+              <h2>Recommendations</h2>
+              <div class="recommendations" id="recommendations"></div>
+              <h2 class="subhead">Issue fixer</h2>
+              <div class="fixer-summary" id="issueFixerSummary">Import a dataset to see one-click data fixes.</div>
+              <div class="fixer-actions">
+                <button id="applyAllFixesButton" type="button">Apply all fixes</button>
+                <button class="secondary" id="fixIdColumnsButton" type="button">Ignore ID columns</button>
+                <button class="secondary" id="confirmMissingButton" type="button">Apply missing plan</button>
+                <button class="secondary" id="confirmEncodingButton" type="button">Normalize categories</button>
+              </div>
+              <div class="applied-fixes" id="appliedFixes"></div>
+              <h2 class="subhead">Column decisions</h2>
+              <div class="column-decision-list" id="columnDecisionList"></div>
+              <button data-screen="explore" type="button">Apply recipe</button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="screen" data-panel="explore">
+          <div class="screen-title">
+            <h1>Explore signals</h1>
+            <p>Understand what the dataset contains, then choose a target and train.</p>
+          </div>
+          <div class="metric-grid" id="exploreMetrics"></div>
+          <section class="explain-strip">
+            <div>
+              <span>What is happening?</span>
+              <strong id="exploreExplanation">The system profiled your columns and is showing which signals may help the model.</strong>
+            </div>
+            <button data-screen="train" type="button">Choose target and train</button>
+          </section>
+          <section class="panel visualization-studio">
+            <div class="panel-title-row">
+              <div>
+                <h2>Visualization studio</h2>
+                <p>Read the target, missing values, feature relationships, and segment behavior before training.</p>
+              </div>
+              <label class="viz-feature-picker"><span>Compare feature</span><select id="vizFeatureSelect"></select></label>
+            </div>
+            <div class="viz-grid">
+              <article class="viz-card">
+                <div class="viz-card-head"><span>Target distribution</span><strong id="targetDistributionTitle">No target selected</strong></div>
+                <div id="targetDistributionChart" class="viz-chart"></div>
+                <p id="targetDistributionNote">Choose a target to see class balance or value spread.</p>
+              </article>
+              <article class="viz-card">
+                <div class="viz-card-head"><span>Feature vs target</span><strong id="featureTargetTitle">Waiting for data</strong></div>
+                <div id="featureTargetChart" class="viz-chart"></div>
+                <p id="featureTargetNote">Select a feature to compare it with the target.</p>
+              </article>
+              <article class="viz-card">
+                <div class="viz-card-head"><span>Missingness map</span><strong id="missingMapTitle">No dataset</strong></div>
+                <div id="missingMapChart" class="viz-chart"></div>
+                <p id="missingMapNote">Columns with high missing values need a cleaning plan.</p>
+              </article>
+              <article class="viz-card">
+                <div class="viz-card-head"><span>Segment view</span><strong id="segmentViewTitle">No segments</strong></div>
+                <div id="segmentViewChart" class="viz-chart"></div>
+                <p id="segmentViewNote">Categorical features reveal common groups and data imbalance.</p>
+              </article>
+            </div>
+          </section>
+          <div class="explore-grid">
+            <section class="panel chart-panel">
+              <div class="panel-copy"><h2>Feature impact</h2><p>Highest bars are the columns most worth checking before training.</p></div>
+              <div id="impactChart" class="bar-chart"></div>
+            </section>
+            <section class="panel chart-panel">
+              <div class="panel-copy"><h2>Numeric trend</h2><p id="trendCaption">Shows the shape of the strongest numeric column.</p></div>
+              <div id="lineChart" class="line-chart"></div>
+            </section>
+            <section class="panel mini-corr">
+              <div class="panel-copy"><h2>Correlation</h2><p>Darker cells mean two numeric columns move together.</p></div>
+              <div id="corrGrid"></div>
+              <div id="corrLegend" class="corr-legend"></div>
+            </section>
+            <aside class="panel findings"><h2>Key findings</h2><div id="findings"></div></aside>
+          </div>
+          <section class="column-inspector" id="columnInspector">
+            <div>
+              <span>Column inspector</span>
+              <strong id="inspectTitle">Click a feature or correlation cell</strong>
+              <p id="inspectSummary">You will see type, missing values, sample values, chart shape, and whether this column should be used, ignored, or selected as target.</p>
+            </div>
+            <div id="inspectDetails" class="inspect-details"></div>
+          </section>
+        </section>
+
+        <section class="screen" data-panel="train">
+          <div class="screen-title">
+            <h1>Training run</h1>
+            <p>Select the column you want to predict, then start the AutoML search.</p>
+          </div>
+          <section class="explain-strip train-help">
+            <div>
+              <span>How to train</span>
+              <strong>Pick the target column, keep "Auto detect" unless you know the task, then click Start training.</strong>
+            </div>
+            <em>Example: for churn data, target is usually churn. For price data, target is usually price.</em>
+          </section>
+          <section class="target-assistant" id="targetAssistant">
+            <div>
+              <span>Target assistant</span>
+              <strong id="targetSuggestion">No target selected yet</strong>
+              <p id="targetReason">After a dataset is loaded, FlowML suggests the column you probably want to predict.</p>
+            </div>
+            <button class="secondary" id="useSuggestedTarget" type="button">Use suggestion</button>
+          </section>
+          <section class="panel training-mode-panel">
+            <div class="panel-title-row">
+              <div>
+                <h2>Training mode</h2>
+                <p>Choose how much model search FlowML should run.</p>
+              </div>
+              <span id="trainingEstimate" class="mode-estimate">Balanced search: tries four model candidates for a reliable first result.</span>
+            </div>
+            <div class="training-mode-grid">
+              <button class="training-mode-button" data-training-mode="fast" type="button"><strong>Fast</strong><span>Quick sanity check</span></button>
+              <button class="training-mode-button is-selected" data-training-mode="balanced" type="button"><strong>Balanced</strong><span>Best default</span></button>
+              <button class="training-mode-button" data-training-mode="deep" type="button"><strong>Deep</strong><span>More candidates</span></button>
+            </div>
+          </section>
+          <form id="trainForm" class="train-controls">
+            <label><span>Problem</span><select id="taskType"><option value="auto">Auto detect</option><option value="classification">Classification</option><option value="regression">Regression</option></select></label>
+            <label><span>Target</span><select id="targetColumn"></select></label>
+            <label><span>Validation</span><select id="maxModels"><option value="">5-Fold CV</option><option value="2">Fast search</option><option value="4">Standard search</option><option value="6">Deep search</option></select></label>
+            <label><span>Metric</span><select id="optimizationGoal"><option value="balanced">Balanced</option><option value="accuracy">Accuracy</option><option value="precision">Precision</option><option value="recall">Recall</option><option value="speed">Speed</option><option value="explainability">Explainability</option></select></label>
+            <fieldset>
+              <legend>Model families</legend>
+              <label><input data-model-family="linear" type="checkbox" checked /> Linear</label>
+              <label><input data-model-family="ensemble" type="checkbox" checked /> Ensemble</label>
+              <label><input data-model-family="boosting" type="checkbox" checked /> Boosting</label>
+              <label><input data-model-family="neighbors" type="checkbox" checked /> Neighbors</label>
+            </fieldset>
+          </form>
+          <div class="train-grid">
+            <section class="panel pipeline">
+              <h2>Pipeline progress</h2>
+              <p id="trainingStageText" class="helper-copy">Training has not started yet.</p>
+              <div class="pipeline-flow" id="pipelineFlow"></div>
+              <button id="trainButton" type="submit" form="trainForm">Start training</button>
+            </section>
+            <aside class="panel monitor-card">
+              <h2>Run monitor</h2>
+              <div id="runMonitor"></div>
+              <button class="secondary" type="button">Pause</button>
+            </aside>
+          </div>
+          <section class="panel"><h2>Candidate leaderboard</h2><div class="table-wrap" id="leaderboard"></div></section>
+        </section>
+
+        <section class="screen" data-panel="evaluate">
+          <div class="screen-title">
+            <h1>Model evaluation</h1>
+            <p>Compare candidates and explain the best model.</p>
+          </div>
+          <section class="complete-banner">
+            <span>OK</span>
+            <div><strong id="bestModelName">Training not complete</strong><em id="bestModelSub">Run training to evaluate a model.</em></div>
+            <dl id="metricSummary"></dl>
+          </section>
+          <section class="model-verdict" id="modelVerdict">
+            <span>Quality verdict</span>
+            <strong id="verdictTitle">Waiting for training</strong>
+            <p id="verdictReason">Train a model to see whether the result looks reliable, risky, or needs more data.</p>
+            <ul id="verdictFixes"></ul>
+          </section>
+          <section class="result-explainer" id="resultExplainer">
+            <strong>What this means</strong>
+            <p id="resultMeaning">After training, this area explains which model won, what metric was optimized, and what to do next.</p>
+          </section>
+          <section class="panel smart-report-panel" data-accordion data-accordion-open="true">
+            <div class="panel-title-row">
+              <div>
+                <h2>Smart ML report</h2>
+                <p>Product-readable summary of the problem, solution, risks, and next actions.</p>
+              </div>
+              <span id="smartReportBadge" class="mode-estimate">Train a model to generate report.</span>
+            </div>
+            <div id="smartReportSummary" class="smart-report-summary"></div>
+            <div id="smartReportBlocks" class="smart-report-grid"></div>
+            <div id="smartReportFlow" class="smart-report-flow"></div>
+          </section>
+          <section class="panel business-impact-panel" data-accordion data-accordion-open="true">
+            <div class="panel-title-row">
+              <div>
+                <h2>Business impact center</h2>
+                <p>Translate the trained model into business decision, action, and owner-ready summary.</p>
+              </div>
+              <span id="businessImpactBadge" class="mode-estimate">Train a model to estimate impact.</span>
+            </div>
+            <div id="businessImpactCards" class="business-impact-cards"></div>
+            <div class="business-impact-grid">
+              <div>
+                <h2>Recommended action plan</h2>
+                <div id="businessActionPlan" class="business-action-plan"></div>
+              </div>
+              <div>
+                <h2>Decision drivers</h2>
+                <div id="businessDriverMap" class="business-driver-map"></div>
+              </div>
+            </div>
+          </section>
+          <section class="panel explanation-center" data-accordion>
+            <div class="panel-title-row">
+              <div>
+                <h2>Model explanation center</h2>
+                <p>Plain-English model drivers, risks, and next improvement steps.</p>
+              </div>
+              <span id="explanationConfidence" class="mode-estimate">Train a model to unlock explanations.</span>
+            </div>
+            <div id="modelExplanationSummary" class="explanation-summary"></div>
+            <div id="featureDriverList" class="feature-driver-list"></div>
+            <div id="modelImprovementPlan" class="improvement-plan"></div>
+          </section>
+          <section class="panel run-details" data-accordion>
+            <h2>Training run details</h2>
+            <div id="trainingRunDetails" class="run-detail-grid"></div>
+          </section>
+          <section class="panel retrain-panel" data-accordion>
+            <div class="panel-title-row">
+              <div>
+                <h2>Retrain workflow</h2>
+                <p>Run the same model search again after data fixes, drift, or target changes.</p>
+              </div>
+              <span id="retrainHint" class="mode-estimate">A trained model is required.</span>
+            </div>
+            <div class="retrain-actions">
+              <button id="retrainSameButton" type="button">Retrain same settings</button>
+              <button class="secondary" id="retrainCurrentButton" type="button">Retrain current dataset</button>
+              <button class="secondary" data-screen="prepare" data-requires="dataset" type="button">Fix data first</button>
+            </div>
+            <div id="retrainStatus" class="retrain-status">Train a model to enable retraining.</div>
+          </section>
+          <section class="panel experiment-panel" data-accordion data-accordion-open="true">
+            <div class="panel-title-row">
+              <div>
+                <h2>Experiment comparison</h2>
+                <p>Compare completed runs by dataset version, target, score, model, and deployment stage.</p>
+              </div>
+              <button class="secondary" id="refreshExperimentsButton" type="button">Refresh experiments</button>
+            </div>
+            <div id="experimentRecommendation" class="experiment-recommendation"></div>
+            <div id="modelComparisonBoard" class="model-comparison-board"></div>
+            <div class="model-pair-compare">
+              <div class="model-pair-controls">
+                <label><span>Baseline model</span><select id="modelCompareBase"></select></label>
+                <label><span>Challenger model</span><select id="modelCompareChallenger"></select></label>
+                <button id="runModelCompareButton" type="button">Compare models</button>
+              </div>
+              <div id="modelCompareDetail" class="model-compare-detail">
+                Train at least two model versions to compare them side by side.
+              </div>
+            </div>
+            <div id="experimentComparison" class="experiment-comparison"></div>
+          </section>
+          <div class="evaluate-grid">
+            <section class="panel wide"><h2>Model comparison</h2><div class="table-wrap" id="evalLeaderboard"></div></section>
+            <section class="panel"><h2>ROC curve</h2><div class="line-chart roc"></div></section>
+            <section class="panel"><h2>Precision recall</h2><div class="line-chart pr"></div></section>
+            <section class="panel matrix"><h2>Confusion matrix</h2><div><span></span><span></span><span></span><span></span></div></section>
+            <aside class="panel explain"><h2>Explainability</h2><div id="featureImportance" class="bar-chart"></div><button data-screen="deploy" type="button">Promote to Deploy</button></aside>
+          </div>
+        </section>
+
+        <section class="screen" data-panel="deploy">
+          <div class="screen-title">
+            <h1>Deploy and monitor</h1>
+            <p>Publish a production endpoint with monitoring enabled.</p>
+          </div>
+          <section class="deploy-card">
+            <div><h2 id="deployModelName">No model selected</h2><p id="deployVersion">Train a model first.</p></div>
+            <dl id="deployMetrics"></dl>
+          </section>
+          <div class="deploy-grid">
+            <section class="panel wide">
+              <h2>Deployment mode</h2>
+              <div class="mode-grid">
+                <article class="is-selected"><i></i><strong>Real-time API</strong><span>Low latency predictions</span></article>
+                <article><i></i><strong>Batch scoring</strong><span>Large async jobs</span></article>
+                <article><i></i><strong>Scheduled job</strong><span>Run on a timetable</span></article>
+              </div>
+              <div class="endpoint-form">
+                <label><span>Endpoint</span><code id="endpoint">/v1/predict</code></label>
+                <label><span>Environment</span><strong>Production</strong></label>
+              </div>
+              <section class="endpoint-test-center" data-accordion data-accordion-open="true">
+                <div class="panel-title-row">
+                  <div>
+                    <h2>Endpoint testing center</h2>
+                    <p>Test the prediction API, copy code, and validate batch scoring.</p>
+                  </div>
+                  <span id="endpointStatusPill" class="endpoint-status-pill">No model</span>
+                </div>
+                <div class="endpoint-quick-grid">
+                  <article><span>Request method</span><strong>POST</strong><p>Opening the endpoint in a browser sends GET. Predictions use POST JSON.</p></article>
+                  <article><span>API key</span><strong id="apiKeyPreview">Not available</strong><button class="secondary" id="copyApiKeyButton" type="button">Copy key</button></article>
+                  <article><span>Sample response</span><pre id="sampleResponsePreview">{}</pre></article>
+                </div>
+                <div class="snippet-tabs">
+                  <button class="secondary is-selected" data-snippet-tab="curl" type="button">cURL</button>
+                  <button class="secondary" data-snippet-tab="python" type="button">Python</button>
+                  <button class="secondary" data-snippet-tab="javascript" type="button">JavaScript</button>
+                  <button id="copySnippetDeployButton" type="button">Copy snippet</button>
+                </div>
+                <pre id="endpointSnippet" class="endpoint-snippet">Train or open a model to generate endpoint code.</pre>
+                <div class="batch-tester">
+                  <label><span>Batch CSV</span><input id="batchFileInput" type="file" accept=".csv" /></label>
+                  <button class="secondary" id="runBatchButton" type="button">Run batch scoring</button>
+                  <pre id="batchOutput">Upload a CSV with the model feature columns to test batch scoring.</pre>
+                </div>
+              </section>
+              <div class="simulator-head">
+                <h2>Prediction simulator</h2>
+                <p>Fill feature values like a normal form. FlowML turns them into the JSON request for the endpoint.</p>
+              </div>
+              <section class="scenario-studio" data-accordion data-accordion-open="true">
+                <div class="panel-title-row">
+                  <div>
+                    <h2>Scenario studio</h2>
+                    <p>Try realistic, risky, and edge-case records before giving the endpoint to another app.</p>
+                  </div>
+                  <span id="scenarioStatus" class="mode-estimate">Open a model to create scenarios.</span>
+                </div>
+                <div id="scenarioButtons" class="scenario-buttons"></div>
+                <div id="scenarioSummary" class="scenario-summary">Train or open a model to generate scoring scenarios.</div>
+              </section>
+              <div id="predictionSimulator" class="prediction-simulator"></div>
+              <div class="simulator-actions">
+                <button class="secondary" id="fillSampleButton" type="button">Use sample row</button>
+                <button class="secondary" id="syncJsonButton" type="button">Update JSON</button>
+              </div>
+              <div class="prediction-tester">
+                <textarea id="predictionInput" spellcheck="false"></textarea>
+                <button id="predictButton" type="button">Run prediction</button>
+                <pre id="predictionOutput"></pre>
+              </div>
+              <section class="prediction-explanation-panel" data-accordion>
+                <h2>Prediction explanation</h2>
+                <div id="predictionPlainSummary" class="prediction-plain-summary">Run a prediction to see a plain-English explanation.</div>
+                <div id="predictionDrivers" class="prediction-drivers"></div>
+              </section>
+              <section class="prediction-test-suite" data-accordion>
+                <div class="panel-title-row">
+                  <div>
+                    <h2>Prediction test suite</h2>
+                    <p>Save normal, edge, missing-field, and wrong-type API tests before production.</p>
+                  </div>
+                  <span id="testSuiteStatus" class="mode-estimate">Train a model to save tests.</span>
+                </div>
+                <div class="test-suite-form">
+                  <label><span>Test name</span><input id="testCaseName" type="text" value="Happy path" /></label>
+                  <label><span>Type</span><select id="testCaseKind"><option value="normal">Normal input</option><option value="edge">Extreme value</option><option value="missing">Missing field</option><option value="wrong_type">Wrong type</option></select></label>
+                  <label><span>Expected</span><select id="testCaseExpected"><option value="success">Success</option><option value="error">Error</option></select></label>
+                  <button class="secondary" id="saveTestCaseButton" type="button">Save current JSON</button>
+                  <button id="runTestSuiteButton" type="button">Run suite</button>
+                </div>
+                <div id="testCaseList" class="test-case-list"></div>
+                <div id="testRunResults" class="test-run-results"></div>
+              </section>
+            </section>
+            <aside class="panel readiness">
+              <h2>Readiness</h2>
+              <ul>
+                <li>Model validated</li>
+                <li>Fairness passed</li>
+                <li>Monitoring enabled</li>
+                <li>Rollback ready</li>
+              </ul>
+              <button id="copyEndpointButton" type="button">Copy endpoint</button>
+              <section class="approval-gate">
+                <div class="approval-head">
+                  <div>
+                    <h2 class="subhead">Approval gate</h2>
+                    <p>Production unlocks after review.</p>
+                  </div>
+                  <span id="approvalBadge" class="approval-badge" data-status="not_requested">Not requested</span>
+                </div>
+                <div class="approval-checklist">
+                  <label><input id="approvalDataCheck" type="checkbox" /><span>Data reviewed</span></label>
+                  <label><input id="approvalMetricCheck" type="checkbox" /><span>Metric accepted</span></label>
+                  <label><input id="approvalTestCheck" type="checkbox" /><span>Tests passed</span></label>
+                  <label><input id="approvalMonitorCheck" type="checkbox" /><span>Monitoring ready</span></label>
+                </div>
+                <label class="review-field"><span>Reviewer</span><input id="approvalReviewer" type="text" placeholder="Owner name" /></label>
+                <label class="review-field"><span>Notes</span><textarea id="approvalNotes" rows="3" placeholder="Why this model is ready or blocked"></textarea></label>
+                <div class="approval-actions">
+                  <button class="secondary" id="requestApprovalButton" type="button">Request review</button>
+                  <button id="approveModelButton" type="button">Approve</button>
+                  <button class="secondary danger" id="rejectModelButton" type="button">Reject</button>
+                </div>
+                <p id="approvalStatus" class="helper-copy">Train or open a model to request approval.</p>
+              </section>
+              <h2 class="subhead">Lifecycle</h2>
+              <div class="stage-badge" id="lifecycleBadge">No model</div>
+              <div class="lifecycle-actions">
+                <button class="secondary" data-lifecycle-stage="production" type="button">Promote</button>
+                <button class="secondary" data-lifecycle-stage="staging" type="button">Rollback</button>
+                <button class="secondary" data-lifecycle-stage="paused" type="button">Pause</button>
+                <button class="secondary" data-lifecycle-stage="archived" type="button">Archive</button>
+              </div>
+              <label class="traffic-limit"><span>Rate limit / min</span><input id="rateLimitInput" type="number" min="1" max="10000" value="120" /></label>
+              <button class="secondary" id="saveTrafficPolicyButton" type="button">Save traffic policy</button>
+              <button class="secondary" id="rotateApiKeyButton" type="button">Rotate API key</button>
+              <p id="lifecycleStatus" class="helper-copy">Train or open a model to manage its deployment stage.</p>
+            </aside>
+          </div>
+          <div class="health-grid">
+            <section class="panel"><h2>Endpoint health</h2><div class="line-chart green"></div></section>
+            <section class="panel"><h2>Prediction drift</h2><div class="line-chart violet"></div></section>
+            <section class="panel"><h2>Request volume</h2><div class="line-chart blue"></div></section>
+          </div>
+          <section class="panel endpoint-log-panel" data-accordion>
+            <div class="panel-title-row">
+              <div>
+                <h2>Endpoint logs</h2>
+                <p>Recent prediction calls, latency, rows, mode, and errors.</p>
+              </div>
+              <button class="secondary" id="refreshLogsButton" type="button">Refresh logs</button>
+            </div>
+            <div id="endpointLogSummary" class="log-summary"></div>
+            <div id="endpointLogs" class="endpoint-logs"></div>
+          </section>
+        </section>
+
+        <section class="screen" data-panel="home">
+          <div class="screen-title">
+            <h1>Workspace home</h1>
+            <p>Track datasets, training runs, model versions, and deployment artifacts from one place.</p>
+          </div>
+          <section class="panel project-overview-panel">
+            <div class="panel-title-row">
+              <div>
+                <h2>Project workspaces</h2>
+                <p>Separate datasets, model versions, deployment stages, and recent activity by project.</p>
+              </div>
+              <button class="secondary" id="refreshProjectsButton" type="button">Refresh projects</button>
+            </div>
+            <div id="projectOverview" class="project-overview"></div>
+          </section>
+          <div class="home-grid">
+            <section class="panel wide">
+              <div class="panel-title-row">
+                <div>
+                  <h2>Run history</h2>
+                  <p>Every training job, target, score, and selected model.</p>
+                </div>
+                <button class="secondary" id="refreshHistoryButton" type="button">Refresh</button>
+              </div>
+              <div id="runHistoryList" class="history-list"></div>
+            </section>
+            <aside class="panel model-registry-panel">
+              <h2>Model registry</h2>
+              <p class="helper-copy">Version, stage, dataset, endpoint, and lifecycle actions for trained models.</p>
+              <div id="modelLibraryList" class="model-library model-registry"></div>
+            </aside>
+          </div>
+          <section class="panel dataset-timeline-panel">
+            <div class="panel-title-row">
+              <div>
+                <h2>Dataset timeline</h2>
+                <p>Original uploads, cleaned versions, quality scores, and what changed.</p>
+              </div>
+              <button class="secondary" id="refreshLineageButton" type="button">Refresh timeline</button>
+            </div>
+            <div id="datasetTimeline" class="dataset-timeline"></div>
+          </section>
+        </section>
+        <section class="screen" data-panel="monitor">
+          <div class="screen-title"><h1>Monitor</h1><p>Endpoint health, drift, and request volume appear after deployment.</p></div>
+          <section class="panel monitoring-dashboard" data-accordion data-accordion-open="true">
+            <div class="panel-title-row">
+              <div>
+                <h2>Production monitoring dashboard</h2>
+                <p>Traffic, latency, prediction distribution, failed requests, drift, and saved test runs.</p>
+              </div>
+              <button class="secondary" id="refreshMonitorDashboardButton" type="button">Refresh dashboard</button>
+            </div>
+            <section class="production-alert-center">
+              <div>
+                <span>Alert center</span>
+                <strong id="alertCenterTitle">No traffic yet</strong>
+                <p id="alertCenterSummary">Run predictions to generate health, drift, latency, and failure alerts.</p>
+              </div>
+              <div id="productionAlertList" class="production-alert-list"></div>
+            </section>
+            <section class="modelops-readiness" id="modelopsReadiness">
+              <div class="modelops-score-ring" id="modelopsScoreRing" data-level="empty">
+                <strong id="modelopsScoreValue">0</strong>
+                <span>/100</span>
+              </div>
+              <div class="modelops-readiness-copy">
+                <span>ModelOps readiness</span>
+                <strong id="modelopsReadinessTitle">No model selected</strong>
+                <p id="modelopsReadinessSummary">Open or train a model to see production readiness gates.</p>
+                <small id="modelopsBaselineSummary">Baseline, endpoint tests, drift, approval, and lifecycle will appear here.</small>
+              </div>
+              <div id="modelopsPatternList" class="modelops-pattern-list"></div>
+              <div id="modelopsGateList" class="modelops-gate-list"></div>
+            </section>
+            <div id="monitoringCards" class="monitoring-cards"></div>
+            <div class="monitoring-grid">
+              <article>
+                <h2>Prediction distribution</h2>
+                <div id="predictionDistributionChart" class="monitor-bars"></div>
+              </article>
+              <article>
+                <h2>Latency buckets</h2>
+                <div id="latencyBucketsChart" class="monitor-bars"></div>
+              </article>
+              <article>
+                <h2>Drift watch</h2>
+                <div id="driftWatchList" class="drift-watch-list"></div>
+              </article>
+              <article>
+                <h2>Failure detail</h2>
+                <div id="failureDetailList" class="failure-detail-list"></div>
+              </article>
+            </div>
+          </section>
+          <div class="health-grid"><section class="panel"><h2>Live health</h2><div class="line-chart green"></div></section><section class="panel"><h2>Drift watch</h2><div class="line-chart violet"></div></section><section class="panel"><h2>Traffic</h2><div class="line-chart blue"></div></section></div>
+          <section class="panel endpoint-log-panel mirror-logs" data-accordion>
+            <h2>Recent endpoint activity</h2>
+            <div id="monitorLogSummary" class="log-summary"></div>
+            <div id="monitorEndpointLogs" class="endpoint-logs"></div>
+          </section>
+        </section>
+        <section class="screen" data-panel="governance">
+          <div class="screen-title"><h1>Governance</h1><p>Audit, approval, rollback, and model-card controls for production readiness.</p></div>
+          <div class="profile-grid">
+            <section class="panel wide model-card-panel" data-accordion data-accordion-open="true">
+              <div class="panel-title-row">
+                <div>
+                  <h2>Model card</h2>
+                  <p>Purpose, dataset, metrics, features, limitations, and endpoint details.</p>
+                </div>
+                <a id="modelCardLink" class="action-link is-disabled" href="#" target="_blank" rel="noreferrer">Open full card</a>
+              </div>
+              <pre id="modelCardPreview">Train a model or open one from Run History to preview its model card.</pre>
+            </section>
+            <aside class="panel">
+              <h2>Exports and reports</h2>
+              <div class="export-actions">
+                <a id="modelReportLink" class="action-link is-disabled" href="#" target="_blank" rel="noreferrer">Open JSON report</a>
+                <a id="deploymentExportLink" class="action-link is-disabled" href="#" download>Download deployment package</a>
+                <button class="secondary" id="copyCurlButton" type="button">Copy cURL</button>
+                <button class="secondary" id="copyPythonButton" type="button">Copy Python</button>
+              </div>
+              <h2 class="subhead">Deployment export center</h2>
+              <div id="deploymentExportList" class="deployment-export-list">
+                <article><strong>No model selected</strong><span>Open a model to unlock Docker, sample requests, and client files.</span></article>
+              </div>
+              <h2 class="subhead">Approval checklist</h2>
+              <div class="recommendations"><article><strong>Schema lock</strong><span>Ready</span></article><article><strong>Rollback plan</strong><span>Ready</span></article><article><strong>Owner review</strong><span>Pending</span></article></div>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="documentation-overlay" id="documentationOverlay" aria-hidden="true">
+      <section class="documentation-dialog" role="dialog" aria-modal="true" aria-labelledby="documentationTitle">
+        <div class="documentation-head">
+          <div>
+            <span>FlowML guide</span>
+            <strong id="documentationTitle">AutoML Tool Documentation</strong>
+          </div>
+          <button class="secondary" id="documentationClose" data-icon="close" type="button">Close</button>
+        </div>
+        <div class="documentation-grid documentation-accordion">
+          <details class="doc-accordion" open>
+            <summary><span>01</span><strong>Core idea</strong><em>What FlowML is doing</em></summary>
+            <p>FlowML turns a dataset into a trained model and a usable prediction API. The user imports data, selects a target, trains models, reviews results, then tests and deploys an endpoint.</p>
+          </details>
+          <details class="doc-accordion" open>
+            <summary><span>02</span><strong>How to use</strong><em>The shortest path through the product</em></summary>
+            <ol>
+              <li>Upload a CSV or use a sample dataset.</li>
+              <li>Review the profile, missing values, columns, and target suggestion.</li>
+              <li>Confirm preparation choices and ignored columns.</li>
+              <li>Train with fast, balanced, or deep search.</li>
+              <li>Evaluate metrics, explanations, and model readiness.</li>
+              <li>Open Deploy, test JSON input, and copy the API endpoint.</li>
+            </ol>
+          </details>
+          <details class="doc-accordion">
+            <summary><span>03</span><strong>Main outputs</strong><em>What the user gets back</em></summary>
+            <p>Dataset profile, quality score, charts, preparation recipe, leaderboard, best model, model explanation, prediction endpoint, sample request snippets, model card, monitoring view, and deployment exports.</p>
+          </details>
+          <details class="doc-accordion">
+            <summary><span>04</span><strong>Tech used</strong><em>Simple stack explanation</em></summary>
+            <p>FastAPI serves the web app and API. Python handles profiling, training, prediction, and artifacts. scikit-learn powers the model search. HTML, CSS, and JavaScript build the interactive workspace.</p>
+          </details>
+          <details class="doc-accordion">
+            <summary><span>05</span><strong>Deployment and API</strong><em>How endpoint testing works</em></summary>
+            <p>The app exposes a local API endpoint for predictions. Use Swagger at <code>/docs</code> to test requests. Prediction endpoints expect POST JSON, not a normal browser GET request.</p>
+          </details>
+          <details class="doc-accordion">
+            <summary><span>06</span><strong>Current limits</strong><em>What production still needs</em></summary>
+            <p>This is a local managed-ML prototype. It supports CSV-first workflows and local endpoints. Production use would need authentication, job queues, durable storage, cloud deployment, observability, and stronger governance.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+    <div class="quick-nav-overlay" id="quickNavOverlay" aria-hidden="true">
+      <section class="quick-nav-dialog" role="dialog" aria-modal="true" aria-labelledby="quickNavTitle">
+        <div class="quick-nav-head">
+          <div>
+            <span>Navigate</span>
+            <strong id="quickNavTitle">Jump to screen</strong>
+          </div>
+          <button class="secondary" id="quickNavClose" type="button">Close</button>
+        </div>
+        <div class="quick-nav-search">
+          <input id="quickNavInput" type="search" placeholder="Search screens, status, or area" autocomplete="off" />
+          <button class="quick-nav-clear" id="quickNavClear" data-icon="close" type="button" aria-label="Clear search" hidden></button>
+        </div>
+        <div class="quick-nav-meta" id="quickNavMeta">Use arrows to move, Enter to open.</div>
+        <div id="quickNavList" class="quick-nav-list"></div>
+      </section>
+    </div>
+    <div class="nav-tooltip" id="navTooltip" role="tooltip" hidden></div>
+  <script src="/static/app.js?v=resilience-guardrails-2-20260629"></script>
+  </body>
+</html>

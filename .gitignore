@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+data/uploads/*
+data/models/*
+data/jobs/*
+!data/uploads/.gitkeep
+!data/models/.gitkeep
+!data/jobs/.gitkeep
+.env
+.env.*
